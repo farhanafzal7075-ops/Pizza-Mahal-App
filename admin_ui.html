@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pizza Mahal — Live Admin Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b0b0e;
+      --surface: #141419;
+      --surface-2: #1c1c24;
+      --border: rgba(255, 255, 255, 0.09);
+      --crimson: #d91424;
+      --gold: #f5c518;
+      --green: #25d366;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* Login */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at top, #2a070c, #0b0b0e 60%); }
+    .login-card { width: 100%; max-width: 410px; background: var(--surface); border: 1px solid rgba(245,197,24,0.3); border-radius: 22px; padding: 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+    .login-logo { width: 120px; height: 74px; object-fit: contain; display: block; margin: 0 auto 14px; }
+    .login-title { text-align: center; font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+    .login-sub { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; margin-top: 12px; }
+    input, select, textarea { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: none; border-radius: 12px; padding: 10px 16px; font-size: 13.5px; font-weight: 800; cursor: pointer; transition: transform .12s, opacity .12s; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--crimson); color: #fff; }
+    .btn-gold { background: var(--gold); color: #0b0b0e; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(217,20,36,0.16); color: #fca5a5; border: 1px solid rgba(217,20,36,0.35); }
+    .btn-full { width: 100%; margin-top: 18px; padding: 12px; }
+
+    /* Topbar */
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30; }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .brand-left img { height: 42px; width: auto; object-fit: contain; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: rgba(37,211,102,0.14); color: var(--green); border: 1px solid rgba(37,211,102,0.3); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 22px 20px 60px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; }
+    .stat-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .stat-val { font-size: 24px; font-weight: 900; margin-top: 4px; color: var(--gold); }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn { padding: 9px 15px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer; }
+    .tab-btn.active { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .toolbar-left { display: flex; gap: 10px; flex: 1; min-width: 240px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); font-size: 13.5px; vertical-align: middle; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.6px; }
+    .dish-cell { display: flex; align-items: center; gap: 10px; }
+    .dish-img { width: 46px; height: 46px; border-radius: 10px; background: #1e1e26; object-fit: contain; padding: 3px; }
+    .price-tag { display: inline-block; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; font-size: 12px; font-weight: 700; margin: 2px 4px 2px 0; }
+    .price-tag b { color: var(--gold); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .preview-box { background: radial-gradient(circle, #2a070c, #0b0b0e); border: 1px solid rgba(245,197,24,0.3); border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 12px; }
+    .preview-box img { max-height: 110px; max-width: 100%; object-fit: contain; }
+
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal-card { width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid rgba(245,197,24,0.3); border-radius: 22px; padding: 22px; }
+    .price-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-top: 6px; }
+    .toast { position: fixed; bottom: 22px; right: 22px; background: #111827; border: 1px solid var(--gold); color: #fff; padding: 12px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 700; z-index: 80; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
+    .err { color: #f87171; font-size: 12.5px; margin-top: 8px; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <!-- Login View -->
+  <div id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <img src="/static/brand/logo_header.png" alt="Pizza Mahal" class="login-logo" />
+      <div class="login-title">Pizza Mahal Admin</div>
+      <div class="login-sub">Live Menu, Pricing &amp; Dynamic Brand Control</div>
+      <label>Admin Password</label>
+      <input id="loginPassword" type="password" placeholder="Enter admin password" required />
+      <label>Owner Key (If Configured)</label>
+      <input id="loginOwnerKey" type="password" placeholder="Optional second-factor owner key" />
+      <div id="loginErr" class="err hidden"></div>
+      <button type="submit" class="btn btn-primary btn-full">Sign In to Dashboard</button>
+    </form>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="dashView" class="hidden">
+    <header class="topbar">
+      <div class="brand-left">
+        <img id="topLogo" src="/static/brand/logo_header.png" alt="Pizza Mahal" />
+        <div>
+          <div style="font-weight:900;font-size:16px;">Pizza Mahal Control Center</div>
+          <div style="font-size:12px;color:var(--muted);" id="topBranch">Chowk Hujra Shah Muqeem</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="pill"><span class="dot"></span> Real-Time Sync v<span id="topVersion">1</span></span>
+        <button id="logoutBtn" class="btn btn-ghost">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="stats">
+        <div class="stat-card"><div class="stat-label">Menu Items</div><div class="stat-val" id="statItems">0</div></div>
+        <div class="stat-card"><div class="stat-label">Exclusive Deals</div><div class="stat-val" id="statDeals">0</div></div>
+        <div class="stat-card"><div class="stat-label">Live App Clients</div><div class="stat-val" id="statClients">0</div></div>
+        <div class="stat-card"><div class="stat-label">Snapshot Version</div><div class="stat-val" id="statVersion">v1</div></div>
+      </section>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="menuTab">Menu &amp; Prices</button>
+        <button class="tab-btn" data-tab="brandTab">Dynamic Logo &amp; Branch</button>
+        <button class="tab-btn" data-tab="ingestTab">PDF Menu Ingestion</button>
+        <button class="tab-btn" data-tab="ordersTab">Recent WhatsApp Orders</button>
+      </div>
+
+      <!-- Tab 1: Menu & Prices -->
+      <section id="menuTab" class="panel">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input id="searchBox" placeholder="Search items, flavors, categories..." />
+            <select id="catFilter" style="max-width:200px;"><option value="all">All Categories</option></select>
+          </div>
+          <button id="newItemBtn" class="btn btn-gold">+ Add Menu Item</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Dish</th>
+                <th>Category</th>
+                <th>Sizes &amp; Prices (Rs.)</th>
+                <th>Flavors</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="menuTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 2: Dynamic Logo & Branch -->
+      <section id="brandTab" class="panel hidden">
+        <div class="grid-2">
+          <div>
+            <h3 style="margin-bottom:10px;">Dynamic App Logo</h3>
+            <div class="preview-box">
+              <img id="brandLogoPreview" src="/static/brand/logo_header.png" alt="Current Logo" />
+              <div style="font-size:12px;color:var(--muted);margin-top:8px;">Updates splash, header &amp; brand theme in real time</div>
+            </div>
+            <form id="logoForm">
+              <label>Upload New Logo (PNG / JPG)</label>
+              <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp" required />
+              <button type="submit" class="btn btn-gold btn-full">Update App Logo Live</button>
+            </form>
+          </div>
+
+          <form id="branchForm">
+            <h3 style="margin-bottom:10px;">Branch &amp; WhatsApp Checkout Settings</h3>
+            <label>Brand Name</label>
+            <input id="brName" required />
+            <label>Tagline</label>
+            <input id="brTagline" required />
+            <label>Branch Address</label>
+            <input id="brAddress" required />
+            <label>Primary Phone (Display)</label>
+            <input id="brPhone" required />
+            <label>Primary WhatsApp Number (923XXXXXXXXX)</label>
+            <input id="brWhatsApp" required />
+            <label>Secondary Phone</label>
+            <input id="brSecPhone" required />
+            <button type="submit" class="btn btn-primary btn-full">Save Branch Settings Live</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Tab 3: PDF Menu Ingestion -->
+      <section id="ingestTab" class="panel hidden">
+        <h3 style="margin-bottom:8px;">Visual PDF &amp; Logo Re-Ingestion</h3>
+        <p style="color:var(--muted);font-size:13.5px;margin-bottom:14px;">
+          Upload a new menu PDF and/or logo to extract dish cutouts, refresh brand palette colors, and broadcast the new catalog to all mobile devices.
+        </p>
+        <form id="ingestForm" style="max-width:520px;">
+          <label>Menu PDF (.pdf)</label>
+          <input id="ingestPdf" type="file" accept="application/pdf" />
+          <label>Brand Logo (.jpg / .png)</label>
+          <input id="ingestLogo" type="file" accept="image/png,image/jpeg" />
+          <button type="submit" class="btn btn-primary btn-full">Run Visual Ingestion &amp; Broadcast</button>
+        </form>
+      </section>
+
+      <!-- Tab 4: Recent Orders -->
+      <section id="ordersTab" class="panel hidden">
+        <div class="toolbar">
+          <h3>Recent WhatsApp Orders</h3>
+          <button id="refreshOrdersBtn" class="btn btn-ghost">Refresh</button>
+        </div>
+        <div id="ordersList" style="display:grid;gap:10px;"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Item Editor Modal -->
+  <div id="itemModal" class="modal-bg hidden">
+    <form id="itemForm" class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="modalTitle">Edit Menu Item</h3>
+        <button type="button" id="closeModalBtn" class="btn btn-ghost">Close</button>
+      </div>
+      <input type="hidden" id="editItemId" />
+      <label>Item Name</label>
+      <input id="editName" required />
+      <div class="grid-2" style="gap:10px;">
+        <div>
+          <label>Category</label>
+          <select id="editCategory"></select>
+        </div>
+        <div>
+          <label>Sub-Category</label>
+          <input id="editSubCategory" required />
+        </div>
+      </div>
+      <label>Description</label>
+      <textarea id="editDescription" rows="2" required></textarea>
+      <div class="grid-2" style="gap:10px;">
+        <div>
+          <label>Badge (Optional)</label>
+          <input id="editBadge" placeholder="e.g. Best Seller" />
+        </div>
+        <div>
+          <label>Image Filename or URL</label>
+          <input id="editImage" placeholder="traditional-pizza.png" required />
+        </div>
+      </div>
+      <label>Flavors (Comma-separated, optional)</label>
+      <input id="editFlavors" placeholder="Chicken Tikka, Chicken Fajita" />
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+        <label style="margin:0;">Sizes &amp; Prices (Rs.)</label>
+        <button type="button" id="addPriceRowBtn" class="btn btn-ghost" style="padding:5px 10px;font-size:12px;">+ Size</button>
+      </div>
+      <div id="pricesContainer"></div>
+
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px;text-transform:none;">
+        <input id="editIsDeal" type="checkbox" style="width:auto;" /> Mark as Exclusive Deal
+      </label>
+
+      <div style="display:flex;gap:10px;margin-top:18px;">
+        <button type="submit" class="btn btn-primary" style="flex:1;">Save &amp; Push Live</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    let snapshot = null;
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 3200);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, { credentials: "same-origin", ...opts });
+      if (res.status === 401) {
+        $("dashView").classList.add("hidden");
+        $("loginView").classList.remove("hidden");
+        throw new Error("Unauthorized");
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `Request failed (${res.status})`);
+      return data;
+    }
+
+    async function checkSession() {
+      try {
+        const s = await fetch("/api/admin/session", { credentials: "same-origin" }).then(r => r.json());
+        if (s.authenticated) {
+          $("loginView").classList.add("hidden");
+          $("dashView").classList.remove("hidden");
+          await loadDashboard();
+        }
+      } catch {}
+    }
+
+    async function loadDashboard() {
+      snapshot = await api("/api/v1/menu");
+      const stats = await api("/api/admin/stats");
+      renderSnapshot(stats.connectedClients || 0);
+      connectAdminWs();
+    }
+
+    let ws = null;
+    function connectAdminWs() {
+      if (ws) return;
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}/ws/menu?role=admin`);
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (typeof msg.clients === "number") {
+            $("statClients").textContent = msg.clients;
+          }
+          if (msg.snapshot) {
+            snapshot = msg.snapshot;
+            renderSnapshot(typeof msg.clients === "number" ? msg.clients : undefined);
+          }
+        } catch {}
+      };
+      ws.onclose = () => { ws = null; setTimeout(connectAdminWs, 3000); };
+    }
+
+    function renderSnapshot(clientsCount) {
+      if (!snapshot) return;
+      $("topVersion").textContent = snapshot.version;
+      $("statVersion").textContent = `v${snapshot.version}`;
+      $("statItems").textContent = snapshot.items.length;
+      $("statDeals").textContent = snapshot.items.filter(i => i.isDeal || i.categoryId === "deals").length;
+      if (typeof clientsCount === "number") $("statClients").textContent = clientsCount;
+      $("topBranch").textContent = snapshot.branch.address;
+
+      const logoUrl = snapshot.branch.headerLogoPath || "/static/brand/logo_header.png";
+      $("topLogo").src = logoUrl;
+      $("brandLogoPreview").src = logoUrl;
+
+      $("brName").value = snapshot.branch.brandName;
+      $("brTagline").value = snapshot.branch.tagline;
+      $("brAddress").value = snapshot.branch.address;
+      $("brPhone").value = snapshot.branch.primaryPhone;
+      $("brWhatsApp").value = snapshot.branch.primaryWhatsApp;
+      $("brSecPhone").value = snapshot.branch.secondaryPhone;
+
+      const catFilter = $("catFilter");
+      const prevCat = catFilter.value;
+      catFilter.innerHTML = '<option value="all">All Categories</option>' +
+        snapshot.categories.map(c => `<option value="${c.id}">${c.title}</option>`).join("");
+      if (prevCat) catFilter.value = prevCat;
+
+      $("editCategory").innerHTML = snapshot.categories
+        .map(c => `<option value="${c.id}">${c.title}</option>`).join("");
+
+      renderTable();
+    }
+
+    function renderTable() {
+      if (!snapshot) return;
+      const q = $("searchBox").value.trim().toLowerCase();
+      const cat = $("catFilter").value;
+      const catMap = Object.fromEntries(snapshot.categories.map(c => [c.id, c.title]));
+
+      const filtered = snapshot.items.filter(item => {
+        if (cat !== "all" && item.categoryId !== cat) return false;
+        if (!q) return true;
+        return item.name.toLowerCase().includes(q) ||
+          item.subCategory.toLowerCase().includes(q) ||
+          (item.flavors || []).some(f => f.toLowerCase().includes(q));
+      });
+
+      $("menuTableBody").innerHTML = filtered.map(item => {
+        const imgSrc = item.image.startsWith("/") || item.image.startsWith("http")
+          ? item.image : `/static/menu_images/${item.image}`;
+        const pricesHtml = item.prices.map(p => `<span class="price-tag">${p.size}: <b>Rs. ${p.price}</b></span>`).join("");
+        return `
+          <tr>
+            <td>
+              <div class="dish-cell">
+                <img class="dish-img" src="${imgSrc}" onerror="this.style.opacity=0.2" />
+                <div>
+                  <div style="font-weight:800;">${item.name}</div>
+                  <div style="font-size:11.5px;color:var(--muted);">${item.subCategory}${item.badge ? " • " + item.badge : ""}</div>
+                </div>
+              </div>
+            </td>
+            <td>${catMap[item.categoryId] || item.categoryId}</td>
+            <td>${pricesHtml}</td>
+            <td style="color:var(--muted);font-size:12px;">${(item.flavors || []).join(", ") || "—"}</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <button class="btn btn-ghost" onclick="openEditModal('${item.id}')">Edit</button>
+              <button class="btn btn-danger" onclick="deleteItem('${item.id}', '${item.name.replace(/'/g, "\\'")}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function addPriceRow(size = "", price = "") {
+      const row = document.createElement("div");
+      row.className = "price-row";
+      row.innerHTML = `
+        <input class="p-size" placeholder="Size (e.g. Large)" value="${size}" required />
+        <input class="p-val" type="number" min="1" placeholder="Price Rs." value="${price}" required />
+        <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">✕</button>
+      `;
+      $("pricesContainer").appendChild(row);
+    }
+
+    window.openEditModal = (id) => {
+      const item = id ? snapshot.items.find(i => i.id === id) : null;
+      $("modalTitle").textContent = item ? `Edit ${item.name}` : "Add New Menu Item";
+      $("editItemId").value = item ? item.id : "";
+      $("editName").value = item ? item.name : "";
+      $("editCategory").value = item ? item.categoryId : snapshot.categories[0].id;
+      $("editSubCategory").value = item ? item.subCategory : "Signature";
+      $("editDescription").value = item ? item.description : "";
+      $("editBadge").value = item?.badge || "";
+      $("editImage").value = item ? item.image : "traditional-pizza.png";
+      $("editFlavors").value = item?.flavors ? item.flavors.join(", ") : "";
+      $("editIsDeal").checked = Boolean(item?.isDeal);
+      $("pricesContainer").innerHTML = "";
+      (item?.prices || [{ size: "Regular", price: 500 }]).forEach(p => addPriceRow(p.size, p.price));
+      $("itemModal").classList.remove("hidden");
+    };
+
+    window.deleteItem = async (id, name) => {
+      if (!confirm(`Delete "${name}" from live menu?`)) return;
+      try {
+        snapshot = await api(`/api/admin/items/${encodeURIComponent(id)}`, { method: "DELETE" });
+        renderSnapshot();
+        showToast(`Deleted "${name}" — pushed live!`);
+      } catch (e) { showToast(e.message); }
+    };
+
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginErr").classList.add("hidden");
+      try {
+        await api("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            password: $("loginPassword").value,
+            ownerKey: $("loginOwnerKey").value,
+          }),
+        });
+        $("loginPassword").value = "";
+        $("loginOwnerKey").value = "";
+        $("loginView").classList.add("hidden");
+        $("dashView").classList.remove("hidden");
+        await loadDashboard();
+      } catch (err) {
+        $("loginErr").textContent = err.message;
+        $("loginErr").classList.remove("hidden");
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      await fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" });
+      location.reload();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["menuTab", "brandTab", "ingestTab", "ordersTab"].forEach(id => $(id).classList.add("hidden"));
+        $(btn.dataset.tab).classList.remove("hidden");
+        if (btn.dataset.tab === "ordersTab") loadOrders();
+      });
+    });
+
+    $("searchBox").addEventListener("input", renderTable);
+    $("catFilter").addEventListener("change", renderTable);
+    $("newItemBtn").addEventListener("click", () => openEditModal(null));
+    $("closeModalBtn").addEventListener("click", () => $("itemModal").classList.add("hidden"));
+    $("addPriceRowBtn").addEventListener("click", () => addPriceRow());
+
+    $("itemForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = $("editItemId").value;
+      const prices = Array.from($("pricesContainer").querySelectorAll(".price-row")).map(r => ({
+        size: r.querySelector(".p-size").value.trim(),
+        price: Number(r.querySelector(".p-val").value),
+      })).filter(p => p.size && p.price > 0);
+      if (prices.length === 0) return showToast("Add at least one valid size & price.");
+
+      const flavors = $("editFlavors").value.split(",").map(s => s.trim()).filter(Boolean);
+      const payload = {
+        name: $("editName").value.trim(),
+        categoryId: $("editCategory").value,
+        subCategory: $("editSubCategory").value.trim(),
+        description: $("editDescription").value.trim(),
+        badge: $("editBadge").value.trim() || null,
+        image: $("editImage").value.trim(),
+        flavors,
+        prices,
+        isDeal: $("editIsDeal").checked,
+      };
+      try {
+        const url = id ? `/api/admin/items/${encodeURIComponent(id)}` : "/api/admin/items";
+        snapshot = await api(url, {
+          method: id ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        $("itemModal").classList.add("hidden");
+        renderSnapshot();
+        const clientsNote = typeof snapshot.broadcastClients === "number"
+          ? ` (pushed live to ${snapshot.broadcastClients} connected client${snapshot.broadcastClients === 1 ? "" : "s"})`
+          : "";
+        showToast(`Menu v${snapshot.version} saved${clientsNote}`);
+      } catch (err) { showToast(err.message); }
+    });
+
+    $("logoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = $("logoFile").files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("brand_logo", file);
+      try {
+        snapshot = await api("/api/admin/logo", { method: "POST", body: fd });
+        renderSnapshot();
+        showToast("Logo updated & pushed to live mobile apps!");
+      } catch (err) { showToast(err.message); }
+    });
+
+    $("branchForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        snapshot = await api("/api/admin/branch", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            brandName: $("brName").value.trim(),
+            tagline: $("brTagline").value.trim(),
+            address: $("brAddress").value.trim(),
+            primaryPhone: $("brPhone").value.trim(),
+            primaryWhatsApp: $("brWhatsApp").value.trim(),
+            secondaryPhone: $("brSecPhone").value.trim(),
+          }),
+        });
+        renderSnapshot();
+        showToast("Branch & WhatsApp settings saved live!");
+      } catch (err) { showToast(err.message); }
+    });
+
+    $("ingestForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData();
+      if ($("ingestPdf").files[0]) fd.append("menu_pdf", $("ingestPdf").files[0]);
+      if ($("ingestLogo").files[0]) fd.append("brand_logo", $("ingestLogo").files[0]);
+      try {
+        snapshot = await api("/api/admin/ingest-brand-assets", { method: "POST", body: fd });
+        renderSnapshot();
+        showToast("PDF & Logo ingested and broadcast live!");
+      } catch (err) { showToast(err.message); }
+    });
+
+    async function loadOrders() {
+      try {
+        const data = await api("/api/admin/orders");
+        const list = $("ordersList");
+        if (!data.orders.length) {
+          list.innerHTML = '<div style="color:var(--muted);">No logged orders yet.</div>';
+          return;
+        }
+        list.innerHTML = data.orders.map(o => `
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;font-weight:800;">
+              <span>#${o.orderRef} — ${o.order.customerName} (${o.order.customerPhone})</span>
+              <span style="color:var(--gold);">Rs. ${o.totalAmount}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+              ${o.order.deliveryType.toUpperCase()} • ${o.order.deliveryAddress || "Self Pickup"}
+            </div>
+            <div style="font-size:12.5px;margin-top:6px;">
+              ${o.order.items.map(i => `${i.quantity}x ${i.name} (${i.size}${i.flavor ? ", " + i.flavor : ""})`).join(" • ")}
+            </div>
+          </div>
+        `).join("");
+      } catch (err) { showToast(err.message); }
+    }
+    $("refreshOrdersBtn").addEventListener("click", loadOrders);
+
+    checkSession();
+  </script>
+</body>
+</html>
